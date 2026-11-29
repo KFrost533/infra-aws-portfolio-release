@@ -71,21 +71,3 @@ resource "aws_iam_openid_connect_provider" "github" {
 locals {
   hosted_zone_id = jsondecode(file("${path.root}/../creds/main.json")).hosted_zone_id
 }
-
-module "github_actions_roles" {
-  source = "./modules/roles"
-
-  aws_region                     = var.aws_region
-  partition                      = local.partition
-  account_id                     = local.account_id
-  oidc_provider_arn              = aws_iam_openid_connect_provider.github.arn
-  oidc_subject                   = local.oidc_sub
-  apply_role_name                = var.apply_role_name
-  destroy_role_name              = var.destroy_role_name
-  deploy_role_name               = var.deploy_role_name
-  report_function_name           = var.report_function_name
-  state_bucket_arn               = local.state_bucket_arn
-  portfolio_bucket_arn           = local.portfolio_bucket_arn
-  hosted_zone_id                 = local.hosted_zone_id
-  request_report_email_parameter = var.request_report_email_parameter
-}
