@@ -27,7 +27,7 @@ flowchart LR
 
 1. `main` を保護し、`terraform/main/variables.tf` のリポジトリ ID とオーナー ID を確認します。既存の Route 53 ホストゾーンに委任した登録済みドメインを使用します。
 2. Terraform の管理外に非公開の state 用 S3 バケットを作成し、バージョニング、暗号化、パブリックアクセスブロックを有効にします。state と認証情報は非公開に保ちます。
-3. 管理者権限の AWS 認証情報で [`terraform/bootstrap`](terraform/bootstrap/README.md) を設定・apply します。ポートフォリオ用バケット、GitHub OIDC プロバイダー、別々の apply・destroy 用ロールを管理します。既存バケットがある場合は、先に[移行手順](terraform/bootstrap/README.md#migrating-an-existing-portfolio-bucket)に従ってください。
+3. 管理者権限の AWS 認証情報で [`terraform/bootstrap`](terraform/bootstrap/README.md) を設定・apply します。ポートフォリオ用バケットと GitHub OIDC プロバイダーを管理します。apply・destroy 兼用ロールは AWS で手動作成します。既存バケットがある場合は、先に[移行手順](terraform/bootstrap/README.md#migrating-an-existing-portfolio-bucket)に従ってください。
 4. `terraform/main/terraform.tfvars.example` をもとに `terraform/main/terraform.tfvars` を設定し、`terraform/creds/main.json` に `hosted_zone_id` を設定します。`github_oidc_provider_arn` には bootstrap の出力を設定します。
 5. `terraform/main` の S3 バックエンドを設定し、`terraform init` と `terraform validate` を実行します。apply 前に plan 全体を確認し、更新用の ACM 検証 CNAME を保持します。
 6. 以下のリポジトリ Secrets を設定します。ワークフローの入力値と Terraform のデフォルト値を、既存インフラに合わせてください。
@@ -39,8 +39,7 @@ flowchart LR
 | `PORTFOLIO_BUCKET` | ポートフォリオ用バケット名 |
 | `HOSTED_ZONE_ID` | 既存の Route 53 ホストゾーン ID |
 | `TF_STATE_BUCKET` | Terraform バックエンドのバケット名 |
-| `TF_APPLY_ROLE_ARN` | bootstrap の apply ロール ARN |
-| `TF_DESTROY_ROLE_ARN` | bootstrap の destroy ロール ARN |
+| `TF_OPERATION_ROLE_ARN` | AWS で手動作成した apply・destroy 兼用ロール ARN |
 | `DEPLOY_ROLE_ARN` | main スタックのデプロイ用ロール ARN |
 
 すべての Terraform 操作で同じバックエンド、キー、S3 ロックを使用してください。state オブジェクトを編集・削除せず、Terraform の外で変更したリソースは apply 前に state と照合してください。Secrets と一致する値はログでマスクされますが、加工された値は漏れる場合があり、Git 履歴にコミット済みの値も公開されたままです。

@@ -1,10 +1,10 @@
 # GitHub Actions bootstrap
 
 This root owns the portfolio bucket, its versioning and public access block,
-the GitHub OIDC provider and the separate Terraform apply and destroy roles.
-These resources remain available when `terraform/main` is destroyed. The state
-bucket is created and protected separately; this root uses its own key in that
-bucket.
+and the GitHub OIDC provider. These resources remain available when
+`terraform/main` is destroyed. The Terraform apply/destroy role is created
+manually in AWS and is not managed by this root. The state bucket is created and
+protected separately; this root uses its own key in that bucket.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ bucket.
 - Use an AWS administrator or equivalent local credentials for the initial
   bootstrap. Do not use the GitHub roles being created here to bootstrap them.
 - Copy `terraform.tfvars.example` to an untracked `terraform.tfvars` and set the
-  existing hosted zone ID and bucket names.
+  portfolio bucket name.
 - For an existing portfolio bucket, complete the migration below before applying
   either root; otherwise bootstrap will try to create a bucket that already exists.
 
@@ -141,20 +141,17 @@ terraform plan
 terraform apply
 ```
 
-Actions use service-level wildcards, scoped to the project's resources where
-the AWS service supports resource-level permissions. The apply workflow blocks
-plans containing deletes or replacements; the separate destroy role can delete
-project infrastructure, but the portfolio bucket is owned by bootstrap and
-protected from deletion by the main destroy workflow. Both roles trust only
-this repository's `main` branch subject. The state bucket and bootstrap state
-are not accessible to either GitHub role except the main state's object and
-lockfile paths.
+The apply and destroy workflows use the same manually managed
+`TF_OPERATION_ROLE_ARN`. Its trust policy must allow only this repository's
+`main` branch. The apply workflow blocks plans containing deletes or
+replacements; the destroy workflow deletes main-stack project infrastructure,
+but the portfolio bucket is owned by bootstrap and protected from deletion.
 
 Copy the outputs into GitHub repository secrets:
 
-- `apply_role_arn` -> `TF_APPLY_ROLE_ARN`
-- `destroy_role_arn` -> `TF_DESTROY_ROLE_ARN`
 - `aws_account_id` -> `AWS_ACCOUNT_ID`
+- `github_oidc_provider_arn` -> `github_oidc_provider_arn` input in `terraform/main`
+- Set the manually created IAM role ARN as `TF_OPERATION_ROLE_ARN`.
 - Set `AWS_REGION`, `PORTFOLIO_BUCKET`, `HOSTED_ZONE_ID`, and `TF_STATE_BUCKET`
   secrets to the values used by the main stack.
 - Ensure the defaults in `terraform/main/variables.tf` match the intended infrastructure configuration for automatic apply and destroy.

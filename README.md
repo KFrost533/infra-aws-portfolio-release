@@ -27,7 +27,7 @@ flowchart LR
 
 1. Protect `main` and verify the repository and owner IDs in `terraform/main/variables.tf`. Use a registered domain delegated to an existing Route 53 hosted zone.
 2. Create the private S3 state bucket outside Terraform with versioning, encryption and public access blocked. Keep its state and credentials private.
-3. Configure and apply [`terraform/bootstrap`](terraform/bootstrap/README.md) with administrative AWS credentials. It manages the portfolio bucket, GitHub OIDC provider and separate apply/destroy roles. For an existing bucket, follow the [migration procedure](terraform/bootstrap/README.md#migrating-an-existing-portfolio-bucket) first.
+3. Configure and apply [`terraform/bootstrap`](terraform/bootstrap/README.md) with administrative AWS credentials. It manages the portfolio bucket and GitHub OIDC provider. Create the combined Terraform apply/destroy role manually in AWS. For an existing bucket, follow the [migration procedure](terraform/bootstrap/README.md#migrating-an-existing-portfolio-bucket) first.
 4. Configure `terraform/main/terraform.tfvars` from `terraform/main/terraform.tfvars.example` and set `hosted_zone_id` in `terraform/creds/main.json`. Set `github_oidc_provider_arn` to the bootstrap output.
 5. In `terraform/main`, configure the S3 backend, run `terraform init` and `terraform validate`, and review the full plan before applying. Retain the ACM validation CNAME for renewal.
 6. Configure the repository Secrets below. Workflow inputs must match the existing infrastructure and Terraform defaults.
@@ -39,8 +39,7 @@ flowchart LR
 | `PORTFOLIO_BUCKET` | Portfolio bucket name |
 | `HOSTED_ZONE_ID` | Existing Route 53 hosted zone ID |
 | `TF_STATE_BUCKET` | Terraform backend bucket name |
-| `TF_APPLY_ROLE_ARN` | Bootstrap apply role ARN |
-| `TF_DESTROY_ROLE_ARN` | Bootstrap destroy role ARN |
+| `TF_OPERATION_ROLE_ARN` | Manually created Terraform apply/destroy role ARN |
 | `DEPLOY_ROLE_ARN` | Main stack deployment role ARN |
 
 Use the same backend, key and S3 lock for all Terraform operations. Do not edit or delete the state object; reconcile resources changed outside Terraform before applying. Secrets mask matching log values, but transformed values may leak, and committed values remain public in Git history.

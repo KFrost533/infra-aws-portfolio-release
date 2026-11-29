@@ -20,54 +20,14 @@ provider "aws" {
   region = var.aws_region
 }
 
-resource "aws_s3_bucket" "portfolio" {
-  bucket = var.portfolio_bucket_name
-  tags = {
-    Project   = "portfolio"
-    ManagedBy = "Terraform"
-  }
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-resource "aws_s3_bucket_public_access_block" "portfolio" {
-  bucket = aws_s3_bucket.portfolio.id
-
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_versioning" "portfolio" {
-  bucket = aws_s3_bucket.portfolio.id
-
-  versioning_configuration {
-    status = "Enabled"
-  }
-}
-
 data "aws_caller_identity" "current" {}
-data "aws_partition" "current" {}
 
-locals {
-  account_id           = data.aws_caller_identity.current.account_id
-  partition            = data.aws_partition.current.partition
-  owner                = split("/", var.github_repository)[0]
-  repository           = split("/", var.github_repository)[1]
-  oidc_sub             = "repo:${local.owner}@${var.github_repository_owner_id}/${local.repository}@${var.github_repository_id}:ref:refs/heads/main"
-  portfolio_bucket_arn = "arn:${local.partition}:s3:::${var.portfolio_bucket_name}"
-  state_bucket_arn     = "arn:${local.partition}:s3:::${var.state_bucket_name}"
+module "s3" {
+  source = "./modules/s3"
+
+  portfolio_bucket_name = var.portfolio_bucket_name
 }
 
-resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1b511abead59c6ce207077c0bf0e0043b1382612"]
-}
-
-locals {
-  hosted_zone_id = jsondecode(file("${path.root}/../creds/main.json")).hosted_zone_id
+module "iam" {
+  source = "./modules/iam"
 }
