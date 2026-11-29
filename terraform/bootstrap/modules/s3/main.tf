@@ -1,9 +1,5 @@
 resource "aws_s3_bucket" "portfolio" {
   bucket = var.portfolio_bucket_name
-  tags = {
-    Project   = "portfolio"
-    ManagedBy = "Terraform"
-  }
 
   lifecycle {
     prevent_destroy = true
