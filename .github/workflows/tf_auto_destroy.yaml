@@ -79,17 +79,15 @@ jobs:
           terraform_version: 1.16.6
           terraform_wrapper: false
 
-      - name: Initialize existing remote state
+      - name: Terraform Init
         run: |
           set -euo pipefail
-          aws s3api head-object --bucket "$TF_STATE_BUCKET" --key "$TF_STATE_KEY" \
-            --region "$TF_STATE_REGION" --no-cli-pager >/dev/null
           terraform init -input=false \
             -backend-config="bucket=$TF_STATE_BUCKET" \
             -backend-config="key=$TF_STATE_KEY" \
             -backend-config="region=$TF_STATE_REGION"
 
-      - name: Plan destruction
+      - name: Terraform Plan Destroy
         run: terraform plan -destroy -input=false -lock-timeout=5m -out="$RUNNER_TEMP/destroy.tfplan"
 
       - name: Reject protected resource deletion (operation role)
@@ -117,5 +115,5 @@ jobs:
             exit 1
           fi
 
-      - name: Apply destruction plan
+      - name: Terraform Destroy
         run: terraform apply -input=false -lock-timeout=5m "$RUNNER_TEMP/destroy.tfplan"

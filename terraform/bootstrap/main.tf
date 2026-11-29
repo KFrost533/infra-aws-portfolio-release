@@ -18,6 +18,13 @@ terraform {
 
 provider "aws" {
   region = var.aws_region
+  default_tags {
+    tags = {
+      Project     = local.shared.project_name
+      Environment = local.shared.environment
+      ManagedBy   = "Terraform"
+    }
+  }
 }
 
 data "aws_caller_identity" "current" {}

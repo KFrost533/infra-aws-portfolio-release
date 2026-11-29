@@ -79,7 +79,7 @@ jobs:
           terraform_version: 1.16.6
           terraform_wrapper: false
 
-      - name: Initialize remote state
+      - name: Terraform Init
         run: |
           set -euo pipefail
           aws s3api head-bucket --bucket "$TF_STATE_BUCKET" \
@@ -89,7 +89,7 @@ jobs:
             -backend-config="key=$TF_STATE_KEY" \
             -backend-config="region=$TF_STATE_REGION"
 
-      - name: Plan infrastructure changes
+      - name: Terraform Plan
         run: terraform plan -input=false -lock-timeout=5m -out="$RUNNER_TEMP/apply.tfplan"
 
       - name: Reject destructive changes (operation role)
@@ -116,5 +116,5 @@ jobs:
             exit 1
           fi
 
-      - name: Apply reviewed plan
+      - name: Terraform Apply
         run: terraform apply -input=false -lock-timeout=5m "$RUNNER_TEMP/apply.tfplan"
