@@ -147,6 +147,52 @@ The apply and destroy workflows use the same manually managed
 replacements; the destroy workflow deletes main-stack project infrastructure,
 but the portfolio bucket is owned by bootstrap and protected from deletion.
 
+### Destroy permissions
+
+The manually managed operation role needs permissions to remove main-stack
+resources as well as create them. In particular, CloudFront must update a
+distribution to disable it before deleting it, and Terraform deletes the
+deployment role's inline policy and the portfolio bucket policy during destroy.
+An AWS administrator must add the following statements to the existing
+`TF_OPERATION_ROLE_ARN` permissions policy (they are not a complete policy).
+Replace the account ID and ARN placeholders with values from the intended
+account. Use the main stack's deployment role ARN and portfolio bucket ARN;
+do not use the operation role or state bucket ARN.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "cloudfront:UpdateDistribution",
+      "Resource": "arn:aws:cloudfront::YOUR_ACCOUNT_ID:distribution/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "iam:DeleteRolePolicy",
+      "Resource": "YOUR_DEPLOYMENT_ROLE_ARN"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:DeleteBucketPolicy",
+      "Resource": "YOUR_PORTFOLIO_BUCKET_ARN"
+    }
+  ]
+}
+```
+
+Confirm that permission boundaries, session policies, and organisation policies
+also permit these actions. After a failed destroy, inspect the main state and
+remaining AWS resources before retrying: Terraform may already have removed DNS
+records or the bucket policy. Run a fresh destroy plan and review it before
+applying; do not reuse an old saved plan. A recreated CloudFront distribution
+has a different ARN, so the example covers distributions in the specified
+account. This also permits updates to other distributions in that account;
+review and narrow the scope if appropriate.
+
+### Workflow configuration
+
 Copy the outputs into GitHub repository secrets:
 
 - `aws_account_id` -> `AWS_ACCOUNT_ID`
@@ -157,5 +203,5 @@ Copy the outputs into GitHub repository secrets:
 - Ensure the defaults in `terraform/main/variables.tf` match the intended infrastructure configuration for automatic apply and destroy.
 
 The OIDC provider ARN output should match `github_oidc_provider_arn` in the
-main stack variables. CloudFront, ACM, and WAF actions require wildcard resource
-scopes; review those permissions before applying.
+main stack variables. Review the resource scopes required by the remaining
+CloudFront, ACM, and WAF actions before applying.
