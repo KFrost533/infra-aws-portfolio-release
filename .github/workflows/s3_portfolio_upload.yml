@@ -32,13 +32,13 @@ jobs:
       - name: Build standalone portfolio pages
         env:
           AWS_REGION: ${{ secrets.AWS_REGION }}
-          AWS_ROLE_ARN: ${{ secrets.DEPLOY_ROLE_ARN }}
+          TF_OPERATION_ROLE_ARN: ${{ secrets.TF_OPERATION_ROLE_ARN }}
           PORTFOLIO_BUCKET: ${{ secrets.PORTFOLIO_BUCKET }}
           SITE_DIRECTORY: ${{ runner.temp }}/portfolio-site
           MANIFEST_PATH: ${{ runner.temp }}/portfolio-site-manifest
         run: |
-          if [[ -z "$AWS_REGION" || -z "$AWS_ROLE_ARN" || -z "$PORTFOLIO_BUCKET" ]]; then
-            echo "Configure AWS_REGION and the DEPLOY_ROLE_ARN and PORTFOLIO_BUCKET repository secrets." >&2
+          if [[ -z "$AWS_REGION" || -z "$TF_OPERATION_ROLE_ARN" || -z "$PORTFOLIO_BUCKET" ]]; then
+            echo "Configure AWS_REGION and the TF_OPERATION_ROLE_ARN and PORTFOLIO_BUCKET repository secrets." >&2
             exit 1
           fi
           python3 scripts/build_portfolio.py \
@@ -49,7 +49,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-region: ${{ secrets.AWS_REGION }}
-          role-to-assume: ${{ secrets.DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.TF_OPERATION_ROLE_ARN }}
           mask-aws-account-id: true
 
       - name: Find the portfolio CloudFront distribution
