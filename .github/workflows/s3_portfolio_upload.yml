@@ -114,6 +114,13 @@ jobs:
             case "$relative_path" in
               *.html) content_type="text/html; charset=utf-8" ;;
               *.css) content_type="text/css; charset=utf-8" ;;
+              *.png) content_type="image/png" ;;
+              *.jpg) content_type="image/jpeg" ;;
+              *.jpeg) content_type="image/jpeg" ;;
+              *.svg) content_type="image/svg+xml" ;;
+              *.mp4) content_type="video/mp4" ;;
+              *.webm) content_type="video/webm" ;;
+              *.gif) content_type="image/gif" ;;
               *) echo "Unsupported generated portfolio file: $relative_path" >&2; exit 1 ;;
             esac
             aws s3api put-object \
