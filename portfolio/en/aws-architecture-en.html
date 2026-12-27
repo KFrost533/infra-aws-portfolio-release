@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AWS Architecture</title></head>
+<body><main><h1>AWS Architecture</h1>
+<nav class="career-nav" aria-label="Portfolio"><a href="portfolio-en.html">Career</a> <a href="skills-en.html">Skills and certifications</a> <a href="projects-en.html">Projects and learning</a> <a href="../jp/aws-architecture-jp.html">日本語</a></nav>
+<p>These diagrams show how AWS services connect and how data flows through the designs. Select an image to view it at full size.</p>
+<div class="architecture-grid">
+  <article class="architecture-card">
+    <h2>Static website delivery</h2>
+    <a href="../img/aws-manual.png"><img src="../img/aws-manual.png" alt="Static website architecture using Route 53, CloudFront, ACM, WAF, a private S3 bucket, and GitHub Actions OIDC" loading="lazy" decoding="async"></a>
+    <p>Route 53 and CloudFront deliver the site while S3 access is restricted to CloudFront. GitHub Actions assumes an IAM role through OIDC to upload files and invalidate the cache.</p>
+    <span class="architecture-status">Built and operated</span>
+  </article>
+  <article class="architecture-card">
+    <h2>Multi-region disaster recovery</h2>
+    <a href="../img/aws-dr-plan.png"><img src="../img/aws-dr-plan.png" alt="Disaster recovery design across Tokyo and Osaka using EKS, RDS, S3, and ECR" loading="lazy" decoding="async"></a>
+    <p>This design uses Tokyo as the primary region and Osaka as the disaster recovery site. Resources and IAM notes on the Osaka side include planned or under-review items.</p>
+    <span class="architecture-status architecture-status--planned">Design; partly under review</span>
+  </article>
+  <article class="architecture-card">
+    <h2>Centralized security findings</h2>
+    <a href="../img/aws-security-logstorage.png"><img src="../img/aws-security-logstorage.png" alt="Architecture aggregating AWS security findings into S3 through event processing for lifecycle management and Athena analysis" loading="lazy" decoding="async"></a>
+    <p>Security findings are routed through event processing into S3, with lifecycle management and Athena analysis in the design.</p>
+    <span class="architecture-status architecture-status--planned">Design and validation</span>
+  </article>
+  <article class="architecture-card">
+    <h2>Security finding notifications</h2>
+    <a href="../img/aws-security-notification.png"><img src="../img/aws-security-notification.png" alt="GuardDuty, Inspector, and AWS Config findings routed through EventBridge, Lambda, and SNS to Teams" loading="lazy" decoding="async"></a>
+    <p>EventBridge routes findings from GuardDuty, Inspector, and AWS Config through Lambda and SNS to Teams. Lambda failures are designed to notify through CloudWatch logs and alarms.</p>
+    <span class="architecture-status">Architecture and implementation example</span>
+  </article>
+</div>
+</main></body></html>

@@ -16,12 +16,15 @@ class LinkParser(HTMLParser):
         """Initialise the list of link destinations."""
         super().__init__()
         self.links = []
+        self.images = []
 
     def handle_starttag(self, tag, attrs):
         """Record anchors and stylesheets from the generated document."""
         attributes = dict(attrs)
         if tag in {"a", "link"} and "href" in attributes:
             self.links.append(attributes["href"])
+        if tag == "img" and "src" in attributes:
+            self.images.append(attributes["src"])
 
 
 class BuildPortfolioTests(unittest.TestCase):
@@ -60,12 +63,12 @@ class BuildPortfolioTests(unittest.TestCase):
         with self.assertRaises(BuildError):
             render_page("{{ unknown_value }}", Path("en/page.html"), Path("."))
 
-    def test_consolidated_site_has_six_pages_and_working_navigation(self):
+    def test_consolidated_site_has_eight_pages_and_working_navigation(self):
         workspace = Path(__file__).resolve().parents[1]
         files = [
             Path("portfolio") / language / f"{section}-{language}.html"
             for language in ("jp", "en")
-            for section in ("portfolio", "skills", "projects")
+            for section in ("portfolio", "skills", "projects", "aws-architecture")
         ]
         for language in ("jp", "en"):
             actual = set((workspace / "portfolio" / language).glob("*.html"))
@@ -79,14 +82,21 @@ class BuildPortfolioTests(unittest.TestCase):
                 build_site(workspace, output, manifest)
 
             generated = list(output.rglob("*.html"))
-            self.assertEqual(len(generated), 7)
+            self.assertEqual(len(generated), 9)
             self.assertEqual(manifest.read_bytes().split(b"\0")[-2], b"main.html")
             index = (output / "main.html").read_text(encoding="utf-8")
-            for label in ("キャリア", "スキル・資格", "Career", "Skills and certifications"):
+            for label in (
+                "キャリア",
+                "スキル・資格",
+                "AWS構成図・設計例",
+                "Career",
+                "Skills and certifications",
+                "AWS Architecture",
+            ):
                 self.assertIn(label, index)
             parser = LinkParser()
             parser.feed(index)
-            self.assertEqual(len([link for link in parser.links if link.endswith(".html")]), 6)
+            self.assertEqual(len([link for link in parser.links if link.endswith(".html")]), 8)
 
             for page in generated:
                 content = page.read_text(encoding="utf-8")
@@ -100,8 +110,17 @@ class BuildPortfolioTests(unittest.TestCase):
                     if not resolved.netloc and resolved.path.startswith("/portfolio/"):
                         target = output / resolved.path.removeprefix("/portfolio/")
                         self.assertTrue(target.is_file(), f"{page}: {link}")
+                for image in parser.images:
+                    resolved = urlsplit(urljoin(page_url, image))
+                    self.assertFalse(resolved.netloc, f"{page}: {image}")
+                    target = output / resolved.path.removeprefix("/portfolio/")
+                    self.assertTrue(target.is_file(), f"{page}: {image}")
                 if page != output / "main.html":
-                    self.assertEqual(len([link for link in parser.links if link.endswith(".html")]), 4)
+                    expected_html_links = 5 if page.name.startswith("projects-") else 4
+                    self.assertEqual(
+                        len([link for link in parser.links if link.endswith(".html")]),
+                        expected_html_links,
+                    )
                     self.assertIn("/portfolio/assets/portfolio.css", parser.links)
 
             for language, sections in {
@@ -109,21 +128,27 @@ class BuildPortfolioTests(unittest.TestCase):
                     ("キャリアサマリー", "職歴", "カテゴリ別の経験", "経験の概要"),
                     ("技術経験", "技術の合計", "技術の概要", "言語経験", "言語スキル",
                      "資格の概要", "資格", "使用技術（カテゴリ別）"),
-                    ("プロジェクトの概要", "プロジェクト", "ロードマップ", "学習計画"),
+                    ("プロジェクトの概要", "プロジェクト", "AWS構成・設計例", "ロードマップ", "学習計画"),
+                    (),
                 ),
                 "en": (
                     ("Career summary", "Work experience", "Experience by category", "Experience summary"),
                     ("Technology experience", "Technology totals", "Technology summary", "Language experience",
                      "Language skills", "Certifications overview", "Certifications", "Technologies by category"),
-                    ("Projects overview", "Projects", "Roadmap", "Learning plan"),
+                    ("Projects overview", "Projects", "AWS architecture examples", "Roadmap", "Learning plan"),
+                    (),
                 ),
             }.items():
-                for section, titles in zip(("portfolio", "skills", "projects"), sections):
+                for section, titles in zip(("portfolio", "skills", "projects", "aws-architecture"), sections):
                     page = output / language / f"{section}-{language}.html"
-                    self.assertEqual(
-                        re.findall(r"<section><h2>(.*?)</h2>", page.read_text(encoding="utf-8")),
-                        list(titles),
-                    )
+                    content = page.read_text(encoding="utf-8")
+                    self.assertEqual(re.findall(r"<section><h2>(.*?)</h2>", content), list(titles))
+                    if section == "aws-architecture":
+                        self.assertEqual(content.count("<img "), 4)
+                        self.assertIn("aws-manual.png", content)
+                        self.assertIn("aws-dr-plan.png", content)
+                        self.assertIn("aws-security-logstorage.png", content)
+                        self.assertIn("aws-security-notification.png", content)
 
             for language, expected in {
                 "jp": (

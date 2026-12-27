@@ -22,11 +22,13 @@ PAGE_LABELS = {
         "portfolio-jp.html": "キャリア",
         "skills-jp.html": "スキル・資格",
         "projects-jp.html": "プロジェクト・学習計画",
+        "aws-architecture-jp.html": "AWS構成図・設計例",
     },
     "en": {
         "portfolio-en.html": "Career",
         "skills-en.html": "Skills and certifications",
         "projects-en.html": "Projects and learning",
+        "aws-architecture-en.html": "AWS Architecture",
     },
 }
 
@@ -219,6 +221,25 @@ def build_site(workspace: Path, output_dir: Path, manifest_path: Path) -> int:
     css_output.parent.mkdir(parents=True, exist_ok=True)
     css_output.write_bytes(css_source.read_bytes())
     output_files.append(css_output)
+
+    image_root = source_root / "img"
+    if image_root.exists():
+        resolved_image_root = image_root.resolve()
+        if image_root.is_symlink() or not resolved_image_root.is_dir():
+            raise BuildError("The portfolio image directory is missing or unsafe.")
+        for image_path in sorted(image_root.rglob("*")):
+            if image_path.is_symlink():
+                raise BuildError(f"Portfolio image assets must not be symlinks: {image_path}")
+            if not image_path.is_file():
+                continue
+            resolved_image = image_path.resolve()
+            if not resolved_image.is_relative_to(resolved_image_root):
+                raise BuildError(f"Portfolio image is outside its asset directory: {image_path}")
+            image_relative = Path("img") / image_path.relative_to(image_root)
+            image_output = output_dir / image_relative
+            image_output.parent.mkdir(parents=True, exist_ok=True)
+            image_output.write_bytes(resolved_image.read_bytes())
+            output_files.append(image_output)
 
     main_output = output_dir / "main.html"
     main_output.write_text(_render_main_page(source_root, files), encoding="utf-8")
