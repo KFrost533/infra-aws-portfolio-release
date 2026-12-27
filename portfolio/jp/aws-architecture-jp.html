@@ -9,25 +9,42 @@
     <h2>静的Webサイト配信</h2>
     <a href="../img/aws-manual.png"><img src="../img/aws-manual.png" alt="Route 53、CloudFront、ACM、WAF、非公開S3バケットとGitHub Actions OIDCを使った静的Webサイト配信構成図" loading="lazy" decoding="async"></a>
     <p>Route 53とCloudFrontで配信し、S3はCloudFront経由のみ許可。GitHub ActionsはOIDCでIAMロールを引き受け、ファイル配置とキャッシュ削除を行います。</p>
-    <span class="architecture-status">構築・運用</span>
+    <div class="architecture-status-list" aria-label="進捗">
+      <span class="architecture-status">構築</span>
+      <span class="architecture-status">検証</span>
+      <span class="architecture-status">運用済み</span>
+    </div>
   </article>
   <article class="architecture-card">
     <h2>マルチリージョンDR構成</h2>
     <a href="../img/aws-dr-plan.png"><img src="../img/aws-dr-plan.png" alt="東京リージョンと大阪リージョンを使ったEKS、RDS、S3、ECRの災害復旧構成図" loading="lazy" decoding="async"></a>
     <p>東京リージョンを主系、大阪リージョンをDR先とする構成案です。図中の大阪側リソースやIAMには追加予定・検討中の項目が含まれます。</p>
-    <span class="architecture-status architecture-status--planned">設計案・一部検討中</span>
+    <div class="architecture-status-list" aria-label="進捗">
+      <span class="architecture-status architecture-status--planned">提案のみ</span>
+      <span class="architecture-status architecture-status--planned">未実装</span>
+    </div>
   </article>
   <article class="architecture-card">
     <h2>セキュリティ検出結果のログ集約</h2>
     <a href="../img/aws-security-logstorage.png"><img src="../img/aws-security-logstorage.png" alt="複数のAWSセキュリティサービスの検出結果をイベント経由でS3に集約し、Athenaで分析する構成図" loading="lazy" decoding="async"></a>
     <p>セキュリティサービスの検出結果をイベント処理経由でS3へ集約し、ライフサイクル管理とAthenaでの分析につなげる構成です。</p>
-    <span class="architecture-status architecture-status--planned">設計・検証</span>
+    <div class="architecture-status-list" aria-label="進捗">
+      <span class="architecture-status">設計</span>
+      <span class="architecture-status">検証</span>
+      <span class="architecture-status">構築</span>
+      <span class="architecture-status">運用済み</span>
+    </div>
   </article>
   <article class="architecture-card">
     <h2>セキュリティ検出通知</h2>
     <a href="../img/aws-security-notification.png"><img src="../img/aws-security-notification.png" alt="GuardDuty、Inspector、AWS Configの検出結果をEventBridge、Lambda、SNS経由でTeamsへ通知する構成図" loading="lazy" decoding="async"></a>
     <p>GuardDuty・Inspector・AWS Configの検出結果をEventBridgeで振り分け、LambdaとSNSを経由してTeamsへ通知します。Lambdaの異常はCloudWatchのログ・アラーム経由で通知する設計です。</p>
-    <span class="architecture-status">構成・実装例</span>
+    <div class="architecture-status-list" aria-label="進捗">
+      <span class="architecture-status">構成</span>
+      <span class="architecture-status">検証</span>
+      <span class="architecture-status">実装</span>
+      <span class="architecture-status">運用済み</span>
+    </div>
   </article>
 </div>
 </main></body></html>

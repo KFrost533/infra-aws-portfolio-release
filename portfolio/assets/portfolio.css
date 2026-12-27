@@ -340,6 +340,18 @@ table th {
   font-size: 0.8rem;
 }
 
+.architecture-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.architecture-status-list .architecture-status {
+  margin: 0;
+  border-radius: 999px;
+}
+
 .architecture-status--planned {
   border-color: #bd8c38;
 }

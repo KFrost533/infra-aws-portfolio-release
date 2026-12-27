@@ -9,25 +9,42 @@
     <h2>Static website delivery</h2>
     <a href="../img/aws-manual.png"><img src="../img/aws-manual.png" alt="Static website architecture using Route 53, CloudFront, ACM, WAF, a private S3 bucket, and GitHub Actions OIDC" loading="lazy" decoding="async"></a>
     <p>Route 53 and CloudFront deliver the site while S3 access is restricted to CloudFront. GitHub Actions assumes an IAM role through OIDC to upload files and invalidate the cache.</p>
-    <span class="architecture-status">Built and operated</span>
+    <div class="architecture-status-list" aria-label="Status">
+      <span class="architecture-status">Built</span>
+      <span class="architecture-status">Tested</span>
+      <span class="architecture-status">Operated</span>
+    </div>
   </article>
   <article class="architecture-card">
     <h2>Multi-region disaster recovery</h2>
     <a href="../img/aws-dr-plan.png"><img src="../img/aws-dr-plan.png" alt="Disaster recovery design across Tokyo and Osaka using EKS, RDS, S3, and ECR" loading="lazy" decoding="async"></a>
     <p>This design uses Tokyo as the primary region and Osaka as the disaster recovery site. Resources and IAM notes on the Osaka side include planned or under-review items.</p>
-    <span class="architecture-status architecture-status--planned">Design; partly under review</span>
+    <div class="architecture-status-list" aria-label="Status">
+      <span class="architecture-status architecture-status--planned">Proposal only</span>
+      <span class="architecture-status architecture-status--planned">Not implemented</span>
+    </div>
   </article>
   <article class="architecture-card">
     <h2>Centralized security findings</h2>
     <a href="../img/aws-security-logstorage.png"><img src="../img/aws-security-logstorage.png" alt="Architecture aggregating AWS security findings into S3 through event processing for lifecycle management and Athena analysis" loading="lazy" decoding="async"></a>
     <p>Security findings are routed through event processing into S3, with lifecycle management and Athena analysis in the design.</p>
-    <span class="architecture-status architecture-status--planned">Design and validation</span>
+    <div class="architecture-status-list" aria-label="Status">
+      <span class="architecture-status">Designed</span>
+      <span class="architecture-status">Validated</span>
+      <span class="architecture-status">Built</span>
+      <span class="architecture-status">Operated</span>
+    </div>
   </article>
   <article class="architecture-card">
     <h2>Security finding notifications</h2>
     <a href="../img/aws-security-notification.png"><img src="../img/aws-security-notification.png" alt="GuardDuty, Inspector, and AWS Config findings routed through EventBridge, Lambda, and SNS to Teams" loading="lazy" decoding="async"></a>
     <p>EventBridge routes findings from GuardDuty, Inspector, and AWS Config through Lambda and SNS to Teams. Lambda failures are designed to notify through CloudWatch logs and alarms.</p>
-    <span class="architecture-status">Architecture and implementation example</span>
+    <div class="architecture-status-list" aria-label="Status">
+      <span class="architecture-status">Designed</span>
+      <span class="architecture-status">Validated</span>
+      <span class="architecture-status">Implemented</span>
+      <span class="architecture-status">Operated</span>
+    </div>
   </article>
 </div>
 </main></body></html>
