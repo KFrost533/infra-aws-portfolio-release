@@ -46,5 +46,35 @@
       <span class="architecture-status">Operated</span>
     </div>
   </article>
+  <article class="architecture-card architecture-card--wide">
+    <h2>Database backup and restore on EKS</h2>
+    <p>A database dump is collected from a pod in EKS and stored in S3. For restore, the dump is loaded into a new database; after initialization and verification, it replaces the existing database.</p>
+    <a href="../img/backup_restore/aws-backup-restore-architecture.png"><img src="../img/backup_restore/aws-backup-restore-architecture.png" alt="End-to-end database backup and restore flow: GitHub Actions assumes an OIDC role, accesses EKS, and a pod stores or restores database dumps in S3" loading="lazy" decoding="async"></a>
+    <div class="architecture-steps">
+      <figure>
+        <a href="../img/backup_restore/aws-backup-restore-step1.png"><img src="../img/backup_restore/aws-backup-restore-step1.png" alt="Step 1: Create a new database" loading="lazy" decoding="async"></a>
+        <figcaption><strong>1. Create a database</strong><br>Create a new database to use as the restore target.</figcaption>
+      </figure>
+      <figure>
+        <a href="../img/backup_restore/aws-backup-restore-step2.png"><img src="../img/backup_restore/aws-backup-restore-step2.png" alt="Step 2: Restore a new database from the dump file in S3" loading="lazy" decoding="async"></a>
+        <figcaption><strong>2. Restore the data</strong><br>Fetch the dump from S3 and restore the schema, initial data, users, and permissions.</figcaption>
+      </figure>
+      <figure>
+        <a href="../img/backup_restore/aws-backup-restore-step3.png"><img src="../img/backup_restore/aws-backup-restore-step3.png" alt="Step 3: Back up the existing database, then delete it" loading="lazy" decoding="async"></a>
+        <figcaption><strong>3. Back up and remove the old DB</strong><br>Save a dump of the existing database to S3 before deleting it.</figcaption>
+      </figure>
+      <figure>
+        <a href="../img/backup_restore/aws-backup-restore-step4.png"><img src="../img/backup_restore/aws-backup-restore-step4.png" alt="Step 4: Rename the restored database and verify the restarted pod" loading="lazy" decoding="async"></a>
+        <figcaption><strong>4. Rename and verify</strong><br>Rename the restored database to match the original, then restart the pod and verify it works.</figcaption>
+      </figure>
+    </div>
+    <div class="architecture-status-list" aria-label="Status">
+      <span class="architecture-status">Designed</span>
+      <span class="architecture-status">Documented</span>
+      <span class="architecture-status">Backup</span>
+      <span class="architecture-status">Restore</span>
+      <span class="architecture-status">Verified</span>
+    </div>
+  </article>
 </div>
 </main></body></html>

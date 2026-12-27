@@ -144,11 +144,14 @@ class BuildPortfolioTests(unittest.TestCase):
                     content = page.read_text(encoding="utf-8")
                     self.assertEqual(re.findall(r"<section><h2>(.*?)</h2>", content), list(titles))
                     if section == "aws-architecture":
-                        self.assertEqual(content.count("<img "), 4)
+                        self.assertEqual(content.count("<img "), 9)
                         self.assertIn("aws-manual.png", content)
                         self.assertIn("aws-dr-plan.png", content)
                         self.assertIn("aws-security-logstorage.png", content)
                         self.assertIn("aws-security-notification.png", content)
+                        self.assertIn("aws-backup-restore-architecture.png", content)
+                        for step in range(1, 5):
+                            self.assertIn(f"aws-backup-restore-step{step}.png", content)
 
             for language, expected in {
                 "jp": (
