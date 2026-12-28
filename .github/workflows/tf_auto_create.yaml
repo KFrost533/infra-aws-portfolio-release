@@ -2,8 +2,7 @@ name: Auto Apply portfolio infrastructure
 
 on:
   schedule:
-    # JST 09:00 AM
-    - cron: "00 0 * * 1-5"
+    - cron: "00 0 * * 0-6" # JST 09:00
   workflow_dispatch:
 
 permissions:

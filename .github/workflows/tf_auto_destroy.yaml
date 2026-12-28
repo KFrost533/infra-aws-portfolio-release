@@ -2,8 +2,7 @@ name: Auto Destroy portfolio infrastructure
 
 on:
   schedule:
-    # JST 19:00
-    - cron: "0 10 * * 1-5"
+    - cron: "0 12 * * 0-6" # JST 21:00
   workflow_dispatch:
 
 permissions:
